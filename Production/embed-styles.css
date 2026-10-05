@@ -68,24 +68,37 @@ hz-embed {
     flex: 1;
 }
 
-/* Make fields stack on smaller screens */
-@container (max-width: 375px) {
+/* Mobiel: postcode, huisnummer en toevoeging blijven op één rij (scheelt een hele veldrij).
+   Postcode krijgt iets meer ruimte; labels blijven op één regel. Alleen op extreem smalle
+   widgets (< 260px) stapelen de velden nog. */
+@container (max-width: 400px) {
     .embed-address-container {
-        flex-wrap: wrap;
-        gap: 0;
+        gap: 8px;
+    }
+
+    .embed-address-container .embed-form-container {
+        min-width: 0;
     }
 
     .embed-address-container .embed-form-container:first-child {
-        width: 100%;
-        flex: none;
+        flex: 0 0 38%;
     }
 
-    .embed-address-container .embed-form-container:not(:first-child) {
-        flex: 1;
+    .embed-address-container .embed-label-bold {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+@container (max-width: 259px) {
+    .embed-address-container {
+        flex-wrap: wrap;
+        gap: 0 8px;
     }
 
-    .embed-address-container .embed-form-container:nth-child(2) {
-        margin-right: 16px;
+    .embed-address-container .embed-form-container:first-child {
+        flex: 0 0 100%;
     }
 }
 
@@ -121,6 +134,24 @@ hz-embed {
     font-weight: 500 !important;
     &::placeholder {
         color: #767c8a !important;
+    }
+}
+
+/* Smalle widget (mobiel): minder witruimte tussen de veldrijen. */
+@container (max-width: 400px) {
+    .embed-form .embed-form-container {
+        margin-bottom: 12px;
+    }
+}
+
+/* Touchscreens: iOS Safari zoomt in op elk invoerveld met tekst kleiner dan 16px en blijft
+   daarna ingezoomd staan. 16px voorkomt dat; met 10px padding blijft het veld ±44px hoog,
+   gelijk aan nu en precies de aanbevolen aanraakgrootte. Desktop (muis) blijft 14px. */
+@media (hover: none) and (pointer: coarse) {
+    .embed-form .embed-input-field,
+    .embed-form .dropdown-selected {
+        font-size: 16px !important;
+        padding: 10px 12px !important;
     }
 }
 
