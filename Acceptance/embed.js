@@ -1691,7 +1691,7 @@
         if (document.getElementById('hz-tile-styles')) return;
         const s = document.createElement('style');
         s.id = 'hz-tile-styles';
-        s.textContent = '.embed-tile-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))!important;gap:16px!important;margin-bottom:16px!important;width:100%!important;box-sizing:border-box!important}.embed-tile-grid-large{grid-template-columns:repeat(4,1fr)!important}@container (max-width:379px){.embed-tile-grid-large{grid-template-columns:repeat(2,1fr)!important}}.embed-tile{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:12px 8px 10px!important;border-radius:10px!important;border-width:1.5px!important;border-style:solid!important;border-color:#dadee7!important;cursor:pointer!important;background:#fff!important;position:relative!important;gap:6px!important;text-align:center!important;user-select:none!important;min-height:74px!important;color:#132039!important;box-sizing:border-box!important;transition:background 0.18s ease,border-color 0.18s ease,color 0.18s ease!important}.embed-tile:hover{border-color:var(--primary-color)!important;background:color-mix(in srgb,var(--primary-color) 7%,#fff)!important}.embed-tile-icon{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:28px!important;max-height:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-shrink:0!important;overflow:hidden!important}.embed-tile-icon svg{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;display:block!important;flex-shrink:0!important}.embed-tile-label{font-size:11px!important;font-weight:600!important;line-height:1.25!important;color:inherit!important}.embed-tile-checkmark{position:absolute!important;top:5px!important;right:5px!important;width:16px!important;height:16px!important;background:rgba(255,255,255,0.28)!important;border-radius:50%!important;display:none!important;align-items:center!important;justify-content:center!important}.embed-tile-large{padding:16px 10px 14px!important;border-radius:14px!important;min-height:100px!important;gap:8px!important}.embed-tile-large:hover{border-color:var(--primary-color)!important}.embed-tile-large .embed-tile-icon{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important}.embed-tile-large .embed-tile-icon svg{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}.embed-tile-large .embed-tile-label{font-size:12px!important;font-weight:700!important}.embed-tile-radio{position:absolute!important;top:8px!important;right:8px!important;width:20px!important;height:20px!important;border-width:2px!important;border-style:solid!important;border-color:#dadee7!important;border-radius:50%!important;background:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;transition:all 0.18s ease!important;flex-shrink:0!important;box-sizing:border-box!important}.embed-cta-secondary:hover{opacity:.8!important}.embed-tags-field:hover{border-color:var(--primary-color)!important}';
+        s.textContent = '.embed-tile-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))!important;gap:16px!important;margin-bottom:16px!important;width:100%!important;box-sizing:border-box!important}.embed-tile-grid-large{grid-template-columns:repeat(4,minmax(0,1fr))!important}.embed-tile-grid-large.embed-tile-grid-count-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.embed-tile-grid-large.embed-tile-grid-count-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}.embed-tile-grid-large.embed-tile-grid-count-1{grid-template-columns:minmax(0,1fr)!important}.embed-tile-grid-count-1 .embed-tile-large{flex-direction:row!important;min-height:72px!important;gap:12px!important;padding:14px 44px!important}.embed-tile-grid-count-1 .embed-tile-large .embed-tile-label{font-size:14px!important}@container (max-width:439px){.embed-tile-grid-large{gap:5px!important}.embed-tile-grid-count-4 .embed-tile-large,.embed-tile-grid-count-3 .embed-tile-large{padding:24px 1px 12px!important;min-height:100px!important;gap:6px!important;border-radius:12px!important}.embed-tile-grid-count-4 .embed-tile-large .embed-tile-label{font-size:11px!important;font-size:clamp(10px,3.15cqi,12px)!important;font-weight:600!important;letter-spacing:-0.01em!important;line-height:1.2!important;overflow-wrap:anywhere!important}.embed-tile-grid-count-4 .embed-tile-large .embed-tile-icon,.embed-tile-grid-count-4 .embed-tile-large .embed-tile-icon svg{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important}.embed-tile-grid-count-4 .embed-tile-radio,.embed-tile-grid-count-3 .embed-tile-radio{top:5px!important;right:5px!important;width:16px!important;height:16px!important}}@container (max-width:339px){.embed-tile-grid-large{gap:4px!important}}.embed-tile-grid-large.embed-tile-grid-wrap{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-large{padding:16px 10px 14px!important;min-height:100px!important;gap:8px!important}.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-large .embed-tile-label{font-size:12px!important;font-weight:700!important;letter-spacing:normal!important}.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-large .embed-tile-icon,.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-large .embed-tile-icon svg{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important}.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-radio{top:8px!important;right:8px!important;width:20px!important;height:20px!important}.embed-tile{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:12px 8px 10px!important;border-radius:10px!important;border-width:1.5px!important;border-style:solid!important;border-color:#dadee7!important;cursor:pointer!important;background:#fff!important;position:relative!important;gap:6px!important;text-align:center!important;user-select:none!important;min-height:74px!important;color:#132039!important;box-sizing:border-box!important;transition:background 0.18s ease,border-color 0.18s ease,color 0.18s ease!important}.embed-tile:hover{border-color:var(--primary-color)!important;background:color-mix(in srgb,var(--primary-color) 7%,#fff)!important}.embed-tile-icon{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:28px!important;max-height:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-shrink:0!important;overflow:hidden!important}.embed-tile-icon svg{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;display:block!important;flex-shrink:0!important}.embed-tile-label{font-size:11px!important;font-weight:600!important;line-height:1.25!important;color:inherit!important}.embed-tile-checkmark{position:absolute!important;top:5px!important;right:5px!important;width:16px!important;height:16px!important;background:rgba(255,255,255,0.28)!important;border-radius:50%!important;display:none!important;align-items:center!important;justify-content:center!important}.embed-tile-large{padding:16px 10px 14px!important;border-radius:14px!important;min-height:100px!important;gap:8px!important}.embed-tile-large:hover{border-color:var(--primary-color)!important}.embed-tile-large .embed-tile-icon{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important}.embed-tile-large .embed-tile-icon svg{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}.embed-tile-large .embed-tile-label{font-size:12px!important;font-weight:700!important}.embed-tile-radio{position:absolute!important;top:8px!important;right:8px!important;width:20px!important;height:20px!important;border-width:2px!important;border-style:solid!important;border-color:#dadee7!important;border-radius:50%!important;background:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;transition:all 0.18s ease!important;flex-shrink:0!important;box-sizing:border-box!important}.embed-cta-secondary:hover{opacity:.8!important}.embed-tags-field:hover{border-color:var(--primary-color)!important}';
         document.head.appendChild(s);
     }
 
@@ -1757,17 +1757,91 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         };
     }
 
+    // Smallest label size before four tiles give up the single row and fall back to 2x2.
+    const TILE_LABEL_MIN_PX = 9.5;
+    let tileMeasureCtx = null;
+
+    // Labels may wrap between words but a single word must never be split. When the longest
+    // word of any label does not fit its tile, all labels shrink together (same size across the
+    // row); when even the minimum size does not fit, four tiles switch to a 2x2 grid.
+    function fitTileLabels(grid) {
+        if (!grid.isConnected || !grid.clientWidth) return;
+        const tilesEls = grid.querySelectorAll('.embed-tile-large');
+        grid.classList.remove('embed-tile-grid-wrap');
+        tilesEls.forEach(function (t) {
+            const l = t.querySelector('.embed-tile-label');
+            if (l) l.style.removeProperty('font-size');
+        });
+        if (!tileMeasureCtx) tileMeasureCtx = document.createElement('canvas').getContext('2d');
+
+        let scale = 1;
+        let baseSize = 0;
+        tilesEls.forEach(function (t) {
+            const l = t.querySelector('.embed-tile-label');
+            if (!l) return;
+            const tcs = getComputedStyle(t);
+            const avail = t.clientWidth - parseFloat(tcs.paddingLeft) - parseFloat(tcs.paddingRight);
+            const cs = getComputedStyle(l);
+            baseSize = parseFloat(cs.fontSize);
+            const spacing = parseFloat(cs.letterSpacing) || 0;
+            tileMeasureCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+            l.textContent.split(/\s+/).forEach(function (word) {
+                if (!word) return;
+                const w = tileMeasureCtx.measureText(word).width + spacing * word.length + 1;
+                if (w > avail) scale = Math.min(scale, avail / w);
+            });
+        });
+        if (scale >= 1 || !baseSize) return;
+
+        const size = Math.floor(baseSize * scale * 10) / 10;
+        if (size < TILE_LABEL_MIN_PX && tilesEls.length === 4) {
+            grid.classList.add('embed-tile-grid-wrap');
+            return;
+        }
+        tilesEls.forEach(function (t) {
+            const l = t.querySelector('.embed-tile-label');
+            if (l) l.style.setProperty('font-size', Math.max(size, TILE_LABEL_MIN_PX) + 'px', 'important');
+        });
+    }
+
+    // Refit whenever the grid's width changes (container resize, rotation) or web fonts land,
+    // since both change how much room a label has and how wide its words are.
+    function observeTileLabelFit(grid) {
+        let lastWidth = -1;
+        let frame = 0;
+        function schedule(force) {
+            if (force) lastWidth = -1;
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(function () {
+                const w = grid.clientWidth;
+                if (!w || w === lastWidth) return;
+                lastWidth = w;
+                fitTileLabels(grid);
+            });
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(function () { schedule(false); }).observe(grid);
+        } else {
+            window.addEventListener('resize', function () { schedule(false); });
+        }
+        schedule(true);
+        if (document.fonts) {
+            if (document.fonts.ready) document.fonts.ready.then(function () { schedule(true); });
+            if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { schedule(true); });
+        }
+    }
+
     function renderTileLargeGrid(tiles, selectedTilesSet, primaryColor, onSelect, maxSelect) {
         ensureTileStyles();
-        // The only place the 4-measure limit is enforced: this grid is laid out as a fixed
-        // 4-column row (2 columns below 379px), so a fifth tile has nowhere to go.
+        // The only place the 4-measure limit is enforced: the tiles always share a single row,
+        // with one column per tile, so a fifth tile has nowhere to go.
         const visibleTiles = tiles.slice(0, 4);
 
         // Announce what the grid actually does: radio semantics only when exactly one measure
         // can be picked, checkbox semantics otherwise — matching tags and the dropdown.
         const single = maxSelect === 1;
         const grid = document.createElement('div');
-        grid.className = 'embed-tile-grid embed-tile-grid-large';
+        grid.className = 'embed-tile-grid embed-tile-grid-large embed-tile-grid-count-' + visibleTiles.length;
         grid.setAttribute('role', single ? 'radiogroup' : 'group');
         if (!single) grid.setAttribute('aria-multiselectable', 'true');
 
@@ -1821,6 +1895,7 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
             grid.appendChild(tileEl);
         });
 
+        observeTileLabelFit(grid);
         return grid;
     }
 

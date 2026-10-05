@@ -38,7 +38,10 @@ hz-embed {
     column-gap: 16px;
 }
 
-@container (max-width: 500px) {
+/* Velden in paren (telefoon/e-mail, straat/huisnummer) blijven naast elkaar zolang elk veld
+   nog ±190px breed is — genoeg voor een e-mailadres. Pas op telefoonbreedte stapelen ze;
+   een grens van 500px liet ze ook in gewone desktop-widgets (±490px) onder elkaar staan. */
+@container (max-width: 400px) {
     .embed-flex-container {
         flex-direction: column;
         column-gap: 0;
@@ -766,14 +769,109 @@ hz-embed {
 
 /* ── Large tile grid (max 4, radio circles) ──────────────────────────────── */
 
+/* Altijd één rij: één kolom per tegel (1 t/m 4), ook op mobiel. */
 .embed-tile-grid-large {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-@container (max-width: 379px) {
+.embed-tile-grid-large.embed-tile-grid-count-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.embed-tile-grid-large.embed-tile-grid-count-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.embed-tile-grid-large.embed-tile-grid-count-1 {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Eén tegel over de volle breedte: icoon en label naast elkaar i.p.v. een hoog leeg vlak. */
+.embed-tile-grid-count-1 .embed-tile-large {
+    flex-direction: row;
+    min-height: 72px;
+    gap: 12px;
+    padding: 14px 44px;
+}
+
+.embed-tile-grid-count-1 .embed-tile-large .embed-tile-label {
+    font-size: 14px;
+}
+
+/* Smalle widget (mobiel): 3 of 4 tegels compacter zodat ze naast elkaar passen. */
+@container (max-width: 439px) {
     .embed-tile-grid-large {
-        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
     }
+
+    .embed-tile-grid-count-4 .embed-tile-large,
+    .embed-tile-grid-count-3 .embed-tile-large {
+        padding: 24px 1px 12px;
+        min-height: 100px;
+        gap: 6px;
+        border-radius: 12px;
+    }
+
+    .embed-tile-grid-count-4 .embed-tile-large .embed-tile-label {
+        font-size: 11px;
+        font-size: clamp(10px, 3.15cqi, 12px);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .embed-tile-grid-count-4 .embed-tile-large .embed-tile-icon,
+    .embed-tile-grid-count-4 .embed-tile-large .embed-tile-icon svg {
+        width: 34px;
+        height: 34px;
+    }
+
+    .embed-tile-grid-count-4 .embed-tile-radio,
+    .embed-tile-grid-count-3 .embed-tile-radio {
+        top: 5px;
+        right: 5px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+@container (max-width: 339px) {
+    .embed-tile-grid-large {
+        gap: 4px;
+    }
+}
+
+/* Terugval bij 4 tegels: past het langste woord zelfs op de minimale tekstgrootte niet,
+   dan zet embed.js deze klasse en gaan de tegels in een 2x2-grid (geen afgebroken woorden). */
+.embed-tile-grid-large.embed-tile-grid-wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-large {
+    padding: 16px 10px 14px;
+    min-height: 100px;
+    gap: 8px;
+}
+
+.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-large .embed-tile-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: normal;
+}
+
+.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-large .embed-tile-icon,
+.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-large .embed-tile-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+.embed-tile-grid-large.embed-tile-grid-wrap .embed-tile-radio {
+    top: 8px;
+    right: 8px;
+    width: 20px;
+    height: 20px;
 }
 
 .embed-tile-large {
