@@ -1188,7 +1188,7 @@
                 });
 
                 // Update the form's Google address input reference
-                if (form.querySelector("#google-address")) {
+                if (byId(form, 'google-address')) {
                     // Replace the reference to point to our container
                     Object.defineProperty(container, "value", {
                         get: () => input.value,
@@ -2492,7 +2492,7 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
 
     function validateAndGetAddressParams(form, googleSearch, addressFormat, country, selectedLang, dutchValidationMessages) {
         if (googleSearch) {
-            const googleInput = form.querySelector('#google-address');
+            const googleInput = byId(form, 'google-address');
             if (!googleInput) return { valid: true, params: {} };
             const addressText = googleInput.value ? googleInput.value.trim() : '';
             const container = googleInput.closest('.address-autocomplete') || googleInput;
@@ -2510,9 +2510,9 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
                 : { City: addressData.city, Zipcode: addressData.zipcode, Street: addressData.street, Housenumber: addressData.housenumber };
             return { valid: true, params: params };
         } else if (addressFormat === 'dutch') {
-            const postcode = form.querySelector('#postcode');
-            const huisnummer = form.querySelector('#huisnummer');
-            const toevoegingEl = form.querySelector('#toevoeging');
+            const postcode = byId(form, 'postcode');
+            const huisnummer = byId(form, 'huisnummer');
+            const toevoegingEl = byId(form, 'toevoeging');
             let isValid = true;
             if (!postcode || !postcode.value) { if (postcode) displayValidationMessage(postcode, dutchValidationMessages.postcode); isValid = false; }
             else if (!postcode.value.match(/^[1-9][0-9]{3}\s?[A-Za-z]{2}$/)) { displayValidationMessage(postcode, dutchValidationMessages.postcodeFormat); isValid = false; }
@@ -2520,10 +2520,10 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
             if (!isValid) return { valid: false, params: {} };
             return { valid: true, params: { Zipcode: postcode.value.replace(/\s/g, ''), Housenumber: huisnummer.value, Addition: toevoegingEl ? toevoegingEl.value : '' } };
         } else {
-            const city = form.querySelector('#city');
-            const zipcode = form.querySelector('#zipcode');
-            const street = form.querySelector('#street');
-            const housenumber = form.querySelector('#housenumber');
+            const city = byId(form, 'city');
+            const zipcode = byId(form, 'zipcode');
+            const street = byId(form, 'street');
+            const housenumber = byId(form, 'housenumber');
             let isValid = true;
             if (!city || !city.value) { if (city) displayValidationMessage(city, selectedLang.validation.city); isValid = false; }
             if (!zipcode || !zipcode.value) { if (zipcode) displayValidationMessage(zipcode, selectedLang.validation.zipcode); isValid = false; }
@@ -2536,7 +2536,7 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
 
     function tryGetAddressParams(form, googleSearch, addressFormat, country) {
         if (googleSearch) {
-            const googleInput = form.querySelector('#google-address');
+            const googleInput = byId(form, 'google-address');
             if (!googleInput || !googleInput.value.trim()) return null;
             const container = googleInput.closest('.address-autocomplete') || googleInput;
             const selectedPlace = container.getAttribute ? container.getAttribute('data-selected-place') === 'true' : false;
@@ -2549,16 +2549,16 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
                 ? { Zipcode: addressData.postcode, Housenumber: addressData.huisnummer, Addition: addressData.toevoeging || '' }
                 : { City: addressData.city, Zipcode: addressData.zipcode, Street: addressData.street, Housenumber: addressData.housenumber };
         } else if (addressFormat === 'dutch') {
-            const postcode = form.querySelector('#postcode');
-            const huisnummer = form.querySelector('#huisnummer');
+            const postcode = byId(form, 'postcode');
+            const huisnummer = byId(form, 'huisnummer');
             if (!postcode || !postcode.value || !huisnummer || !huisnummer.value) return null;
-            const toevoegingEl = form.querySelector('#toevoeging');
+            const toevoegingEl = byId(form, 'toevoeging');
             return { Zipcode: postcode.value.replace(/\s/g, ''), Housenumber: huisnummer.value, Addition: toevoegingEl ? toevoegingEl.value : '' };
         } else {
-            const city = form.querySelector('#city');
-            const zipcode = form.querySelector('#zipcode');
-            const street = form.querySelector('#street');
-            const housenumber = form.querySelector('#housenumber');
+            const city = byId(form, 'city');
+            const zipcode = byId(form, 'zipcode');
+            const street = byId(form, 'street');
+            const housenumber = byId(form, 'housenumber');
             if (!city || !city.value || !zipcode || !zipcode.value || !street || !street.value || !housenumber || !housenumber.value) return null;
             return { City: city.value, Zipcode: zipcode.value, Street: street.value, Housenumber: housenumber.value };
         }
@@ -2660,8 +2660,8 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
     // who left both empty sees both messages instead of fixing them one at a time.
     function validateNames(form, showName, nameRequired, selectedLang) {
         if (!showName || !nameRequired) return true;
-        const firstname = form.querySelector('#firstname');
-        const lastname = form.querySelector('#lastname');
+        const firstname = byId(form, 'firstname');
+        const lastname = byId(form, 'lastname');
         let ok = true;
         if (firstname && !firstname.value.trim()) {
             displayValidationMessage(firstname, selectedLang.validation.firstnameRequired);
@@ -2676,8 +2676,8 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
 
     // Trimmed name values, or empty strings when the fields aren't rendered.
     function getNameValues(form) {
-        const firstname = form.querySelector('#firstname');
-        const lastname = form.querySelector('#lastname');
+        const firstname = byId(form, 'firstname');
+        const lastname = byId(form, 'lastname');
         return {
             firstname: firstname ? firstname.value.trim() : '',
             lastname: lastname ? lastname.value.trim() : '',
@@ -2686,17 +2686,74 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
 
     // ─── End new-mode helpers ────────────────────────────────────────────────
 
-    function init() {
-        // Diagnostics: log init timing
-        try {
-            console.info("[HZ-Widget] init start", {
-                readyState: document.readyState,
-                time: new Date().toISOString(),
-            });
-        } catch (e) {}
+    // ─── Instance helpers ────────────────────────────────────────────────────
+    // A page can hold several widgets (e.g. inline + in a pop-up). The first one
+    // keeps the plain ids (#postcode, #email, ...) so host-page CSS/tracking keeps
+    // working; a widget whose ids already exist on the page gets an hz-N- prefix.
+    // Fields keep their original id in data-hz-id; look them up with byId(),
+    // which works both before and after scoping.
 
-        // Load the CSS only once
-        const cssPromise = new Promise((resolve) => {
+    // Expando property, not an attribute: cloneNode() and innerHTML copies don't
+    // carry it, so a page-builder clone of a rendered widget is recognised as
+    // "rendered but without listeners" and gets rendered again.
+    const INIT_FLAG = "__hzEmbedInit";
+    let instanceCounter = 0;
+
+    function byId(root, id) {
+        return root.querySelector('[data-hz-id="' + id + '"]') || root.querySelector("#" + id);
+    }
+
+    function scopeFormIds(form, prefix) {
+        const clashes = Array.prototype.some.call(form.querySelectorAll("[id]"), function (el) {
+            return el.id.indexOf("hz-") !== 0 && document.getElementById(el.id);
+        });
+        if (!clashes) return;
+        const renamed = {};
+        form.querySelectorAll("[id]").forEach(function (el) {
+            // hz-* ids (dropdown panels) are already unique per instance.
+            if (!el.id || el.id.indexOf("hz-") === 0) return;
+            el.setAttribute("data-hz-id", el.id);
+            renamed[el.id] = prefix + el.id;
+            el.id = renamed[el.id];
+        });
+        ["for", "aria-labelledby", "aria-controls", "aria-describedby"].forEach(function (attr) {
+            form.querySelectorAll("[" + attr + "]").forEach(function (el) {
+                const refs = el.getAttribute(attr).split(/\s+/);
+                el.setAttribute(attr, refs.map(function (ref) { return renamed[ref] || ref; }).join(" "));
+            });
+        });
+        // Inline SVG icons reference their own <clipPath> via url(#...).
+        form.querySelectorAll("[clip-path], [mask], [fill^='url('], [filter]").forEach(function (el) {
+            ["clip-path", "mask", "fill", "filter"].forEach(function (attr) {
+                const v = el.getAttribute(attr);
+                if (!v || v.indexOf("url(#") === -1) return;
+                el.setAttribute(attr, v.replace(/url\(#([^)]+)\)/g, function (m, ref) {
+                    return "url(#" + (renamed[ref] || ref) + ")";
+                }));
+            });
+        });
+    }
+
+    function finishInstance(element, form) {
+        scopeFormIds(form, "hz-" + ++instanceCounter + "-");
+        element.appendChild(form);
+    }
+
+    // <hz-embed> elements under root (root included) that this page hasn't rendered yet.
+    function collectPendingEmbeds(root) {
+        const found = [];
+        if (root && root.nodeType === 1 && root.tagName === "HZ-EMBED") found.push(root);
+        if (root && root.querySelectorAll) {
+            root.querySelectorAll("hz-embed").forEach(function (el) { found.push(el); });
+        }
+        return found.filter(function (el) { return !el[INIT_FLAG]; });
+    }
+
+    let cssReady = null;
+
+    function loadCss() {
+        if (cssReady) return cssReady;
+        cssReady = new Promise((resolve) => {
             if (document.querySelector('link[href*="embed-styles"]')) {
                 setTimeout(resolve, 200);
                 return;
@@ -2735,822 +2792,821 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
             link.onload = () => resolve();
             document.head.appendChild(link);
         });
+        return cssReady;
+    }
+
+    // Renders widgets that appear after page load: pop-ups (Elementor clones the
+    // pop-up content on open), modals, tabs, SPA route changes.
+    function watchForNewEmbeds() {
+        if (watchForNewEmbeds.active) return;
+        watchForNewEmbeds.active = true;
+        let scheduled = false;
+        const observer = new MutationObserver(function (mutations) {
+            if (scheduled) return;
+            const hasEmbed = mutations.some(function (m) {
+                return Array.prototype.some.call(m.addedNodes, function (n) {
+                    return n.nodeType === 1 && (n.tagName === "HZ-EMBED" || n.getElementsByTagName("hz-embed").length > 0);
+                });
+            });
+            if (!hasEmbed) return;
+            scheduled = true;
+            setTimeout(function () {
+                scheduled = false;
+                renderEmbeds(collectPendingEmbeds(document));
+            }, 0);
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    function init(root) {
+        // Diagnostics: log init timing
+        try {
+            console.info("[HZ-Widget] init start", {
+                readyState: document.readyState,
+                time: new Date().toISOString(),
+            });
+        } catch (e) {}
 
         // Wait for CSS to load before initializing the form
-        cssPromise.then(() => {
-            const elements = document.querySelectorAll(
-                "hz-embed:not([data-initialized])",
+        return loadCss().then(() => {
+            const elements = collectPendingEmbeds(root || document);
+            if (elements.length === 0 && !root) {
+                console.info("[HZ-Widget] No <hz-embed> found at init, watching for late inserts.");
+            }
+            watchForNewEmbeds();
+            renderEmbeds(elements);
+        });
+    }
+
+    function renderEmbeds(elements) {
+        const queryParams = getQueryParams();
+
+        elements.forEach(function (element) {
+            // Mark the element as initialized immediately to prevent double initialization
+            element[INIT_FLAG] = true;
+            // A form already present without our flag means a copy of a rendered widget (page
+            // builders clone pop-up content on open): markup without listeners. Render it fresh.
+            element.querySelectorAll(":scope > form.embed-form").forEach(function (f) { f.remove(); });
+            element.setAttribute("data-initialized", "true");
+
+            // Create a new form for each element
+            const form = document.createElement("form");
+            form.className = "embed-form";
+
+            const src = element.getAttribute("src");
+            // Revert button text to use attribute or hardcoded default
+            const buttonText =
+                element.getAttribute("data-button-text") || "Start Scan";
+            const buttonRadius =
+                element.getAttribute("data-button-radius") || "10px";
+            const primaryColor = sanitizeColor(
+                element.getAttribute("data-color") || "#2A6DF4",
             );
+            const installer = element.getAttribute("data-installer");
+            const customContext = element.getAttribute("data-context");
+            const openNewTab =
+                element.getAttribute("data-open-new-tab") || "false";
+            const showPhone =
+                element.getAttribute("data-show-phone") === "true";
+            const showEmail =
+                element.getAttribute("data-show-email") === "true";
+            const phoneRequired =
+                element.getAttribute("data-phone-required") === "true";
+            const emailRequired =
+                element.getAttribute("data-email-required") === "true";
+            // First and last name are always asked for as a pair, in every mode.
+            const showName =
+                element.getAttribute("data-show-name") === "true";
+            const nameRequired =
+                element.getAttribute("data-name-required") === "true";
+            const googleSearch =
+                element.getAttribute("data-google-search") === "true";
+            const country = element.getAttribute("data-country") || "nl";
+            const title = element.getAttribute("data-title");
+            const subtitle = element.getAttribute("data-subtitle");
+            const addressFormat =
+                element.getAttribute("data-address-format") || "dutch";
+            const language = element.getAttribute("data-language") || "nl";
+            const selectedLang = translations[language] || translations.nl; // Fallback to NL
+            const dutchValidationMessages = translations.dutchValidation;
 
-            try {
-                const count = elements.length || 0;
-                if (count === 0) {
-                    console.warn("[HZ-Widget] No <hz-embed> found at init.");
+            // Checkbox configuration
+            const checkboxTitle = element.getAttribute(
+                "data-checkbox-title",
+            );
+            const checkboxShorttitle = element.getAttribute(
+                "data-checkbox-shorttitle",
+            );
+            const checkboxRequired =
+                element.getAttribute("data-checkbox-required") === "true";
+            const showCheckbox = !!checkboxTitle; // Show checkbox if title is provided
 
-                    // Graceful SPA fallback: wait briefly for hz-embed to appear, then initialize
-                    try {
-                        const waiterFlag = "__hzWidgetWaiterActive";
-                        if (!document.documentElement[waiterFlag]) {
-                            document.documentElement[waiterFlag] = true;
-                            const observer = new MutationObserver(() => {
-                                const found = document.querySelector(
-                                    "hz-embed:not([data-initialized])",
-                                );
-                                if (found) {
-                                    try {
-                                        console.info(
-                                            "[HZ-Widget] <hz-embed> detected shortly after init, re-initializing.",
-                                        );
-                                    } catch (e) {}
-                                    observer.disconnect();
-                                    document.documentElement[waiterFlag] =
-                                        false;
-                                    init();
-                                }
-                            });
-                            observer.observe(document.documentElement, {
-                                childList: true,
-                                subtree: true,
-                            });
-                            setTimeout(() => {
-                                try {
-                                    console.warn(
-                                        "[HZ-Widget] Stopped waiting for <hz-embed> after 5000ms.",
-                                    );
-                                } catch (e) {}
-                                observer.disconnect();
-                                document.documentElement[waiterFlag] = false;
-                            }, 5000);
-                        }
-                    } catch (e) {}
-                }
-            } catch (e) {}
+            // Static consent/disclaimer line shown under the checkbox, above the CTA.
+            // Supports inline markdown links [label](url); shown when non-empty.
+            const consentText = (
+                element.getAttribute("data-consent-text") || ""
+            ).trim();
 
-            const queryParams = getQueryParams();
+            // Add CSS variables for primary color
+            form.style.setProperty("--primary-color", primaryColor);
+            form.setAttribute("data-address-format", addressFormat); // Store format for submit handler
 
-            elements.forEach(function (element) {
-                // Mark the element as initialized immediately to prevent double initialization
-                element.setAttribute("data-initialized", "true");
+            // Gradient CSS variables
+            const gradientFrom = element.getAttribute('data-gradient-from') || '';
+            const gradientTo = element.getAttribute('data-gradient-to') || '';
+            if (gradientFrom && gradientTo) {
+                form.style.setProperty('--primary-gradient', 'linear-gradient(135deg, ' + sanitizeColor(gradientFrom) + ' 0%, ' + sanitizeColor(gradientTo) + ' 100%)');
+            } else {
+                form.style.setProperty('--primary-gradient', primaryColor);
+            }
 
-                // Create a new form for each element
-                const form = document.createElement("form");
-                form.className = "embed-form";
+            // Set --contrast-color for text on primary/gradient backgrounds.
+            applyContrastColor(element, form, primaryColor);
 
-                const src = element.getAttribute("src");
-                // Revert button text to use attribute or hardcoded default
-                const buttonText =
-                    element.getAttribute("data-button-text") || "Start Scan";
-                const buttonRadius =
-                    element.getAttribute("data-button-radius") || "10px";
-                const primaryColor = sanitizeColor(
-                    element.getAttribute("data-color") || "#2A6DF4",
+            // Optional widget-block styling (applied to the form root itself, so the
+            // widget is self-contained and doesn't rely on host-page card styling).
+            applyBlockStyles(element, form);
+
+            // Input placeholder overrides (empty attr = blank, absent = current default).
+            const placeholders = resolvePlaceholders(element, selectedLang);
+
+            // Mode routing — non-classic modes handled by dedicated functions
+            const widgetMode = element.getAttribute('data-mode') || 'classic';
+            if (widgetMode !== 'classic') {
+                const modeConfig = {
+                    primaryColor: primaryColor, buttonRadius: buttonRadius,
+                    installer: installer, customContext: customContext, openNewTab: openNewTab,
+                    showPhone: showPhone, showEmail: showEmail,
+                    phoneRequired: phoneRequired, emailRequired: emailRequired,
+                    showName: showName, nameRequired: nameRequired,
+                    googleSearch: googleSearch, country: country, addressFormat: addressFormat,
+                    language: language, title: title, subtitle: subtitle,
+                    checkboxTitle: checkboxTitle, checkboxShorttitle: checkboxShorttitle,
+                    checkboxRequired: checkboxRequired, consentText: consentText,
+                    gradientFrom: gradientFrom, gradientTo: gradientTo,
+                    placeholders: placeholders,
+                };
+                if (widgetMode === 'scan') initScanMode(element, form, modeConfig);
+                else if (widgetMode === 'booking') initBookingMode(element, form, modeConfig);
+                else if (widgetMode === 'brochure') initBrochureMode(element, form, modeConfig);
+                finishInstance(element, form);
+                return;
+            }
+
+            form.onsubmit = function (e) {
+                e.preventDefault();
+
+                // Clear previous validation messages
+                form.querySelectorAll(".embed-validation-message").forEach(
+                    function (message) {
+                        message.remove();
+                    },
                 );
-                const installer = element.getAttribute("data-installer");
-                const customContext = element.getAttribute("data-context");
-                const openNewTab =
-                    element.getAttribute("data-open-new-tab") || "false";
-                const showPhone =
-                    element.getAttribute("data-show-phone") === "true";
-                const showEmail =
-                    element.getAttribute("data-show-email") === "true";
-                const phoneRequired =
-                    element.getAttribute("data-phone-required") === "true";
-                const emailRequired =
-                    element.getAttribute("data-email-required") === "true";
-                // First and last name are always asked for as a pair, in every mode.
-                const showName =
-                    element.getAttribute("data-show-name") === "true";
-                const nameRequired =
-                    element.getAttribute("data-name-required") === "true";
-                const googleSearch =
-                    element.getAttribute("data-google-search") === "true";
-                const country = element.getAttribute("data-country") || "nl";
-                const title = element.getAttribute("data-title");
-                const subtitle = element.getAttribute("data-subtitle");
-                const addressFormat =
-                    element.getAttribute("data-address-format") || "dutch";
-                const language = element.getAttribute("data-language") || "nl";
-                const selectedLang = translations[language] || translations.nl; // Fallback to NL
-                const dutchValidationMessages = translations.dutchValidation;
 
-                // Checkbox configuration
-                const checkboxTitle = element.getAttribute(
-                    "data-checkbox-title",
+                // Custom validation
+                let isValid = true;
+                const currentAddressFormat = form.getAttribute(
+                    "data-address-format",
                 );
-                const checkboxShorttitle = element.getAttribute(
-                    "data-checkbox-shorttitle",
-                );
-                const checkboxRequired =
-                    element.getAttribute("data-checkbox-required") === "true";
-                const showCheckbox = !!checkboxTitle; // Show checkbox if title is provided
+                const selected = form.querySelector(".dropdown-selected");
+                const selectedValue = selected
+                    ? selected.getAttribute("data-value")
+                    : null;
+                const phone = byId(form, 'telefoon');
+                const email = byId(form, 'email');
 
-                // Static consent/disclaimer line shown under the checkbox, above the CTA.
-                // Supports inline markdown links [label](url); shown when non-empty.
-                const consentText = (
-                    element.getAttribute("data-consent-text") || ""
-                ).trim();
+                let url = src || selectedValue;
+                let addressParams = {};
 
-                // Add CSS variables for primary color
-                form.style.setProperty("--primary-color", primaryColor);
-                form.setAttribute("data-address-format", addressFormat); // Store format for submit handler
+                // Check if using Google search
+                const googleAddressInput =
+                    byId(form, 'google-address');
 
-                // Gradient CSS variables
-                const gradientFrom = element.getAttribute('data-gradient-from') || '';
-                const gradientTo = element.getAttribute('data-gradient-to') || '';
-                if (gradientFrom && gradientTo) {
-                    form.style.setProperty('--primary-gradient', 'linear-gradient(135deg, ' + sanitizeColor(gradientFrom) + ' 0%, ' + sanitizeColor(gradientTo) + ' 100%)');
-                } else {
-                    form.style.setProperty('--primary-gradient', primaryColor);
-                }
+                if (googleAddressInput) {
+                    // Handle our custom Google Places autocomplete
+                    const addressText = googleAddressInput.value
+                        ? googleAddressInput.value.trim()
+                        : "";
 
-                // Set --contrast-color for text on primary/gradient backgrounds.
-                applyContrastColor(element, form, primaryColor);
-
-                // Optional widget-block styling (applied to the form root itself, so the
-                // widget is self-contained and doesn't rely on host-page card styling).
-                applyBlockStyles(element, form);
-
-                // Input placeholder overrides (empty attr = blank, absent = current default).
-                const placeholders = resolvePlaceholders(element, selectedLang);
-
-                // Mode routing — non-classic modes handled by dedicated functions
-                const widgetMode = element.getAttribute('data-mode') || 'classic';
-                if (widgetMode !== 'classic') {
-                    const modeConfig = {
-                        primaryColor: primaryColor, buttonRadius: buttonRadius,
-                        installer: installer, customContext: customContext, openNewTab: openNewTab,
-                        showPhone: showPhone, showEmail: showEmail,
-                        phoneRequired: phoneRequired, emailRequired: emailRequired,
-                        showName: showName, nameRequired: nameRequired,
-                        googleSearch: googleSearch, country: country, addressFormat: addressFormat,
-                        language: language, title: title, subtitle: subtitle,
-                        checkboxTitle: checkboxTitle, checkboxShorttitle: checkboxShorttitle,
-                        checkboxRequired: checkboxRequired, consentText: consentText,
-                        gradientFrom: gradientFrom, gradientTo: gradientTo,
-                        placeholders: placeholders,
-                    };
-                    if (widgetMode === 'scan') initScanMode(element, form, modeConfig);
-                    else if (widgetMode === 'booking') initBookingMode(element, form, modeConfig);
-                    else if (widgetMode === 'brochure') initBrochureMode(element, form, modeConfig);
-                    element.appendChild(form);
-                    return;
-                }
-
-                form.onsubmit = function (e) {
-                    e.preventDefault();
-
-                    // Clear previous validation messages
-                    form.querySelectorAll(".embed-validation-message").forEach(
-                        function (message) {
-                            message.remove();
-                        },
+                    // Check for the attribute on the container (address-autocomplete) or fallback to input
+                    const addressContainer = googleAddressInput.closest(
+                        ".address-autocomplete",
                     );
+                    const selectedPlace =
+                        addressContainer.getAttribute(
+                            "data-selected-place",
+                        ) === "true";
 
-                    // Custom validation
-                    let isValid = true;
-                    const currentAddressFormat = form.getAttribute(
-                        "data-address-format",
-                    );
-                    const selected = form.querySelector(".dropdown-selected");
-                    const selectedValue = selected
-                        ? selected.getAttribute("data-value")
-                        : null;
-                    const phone = form.querySelector("#telefoon");
-                    const email = form.querySelector("#email");
+                    let addressData = null;
 
-                    let url = src || selectedValue;
-                    let addressParams = {};
+                    // Try to use stored Google Places data first - check both container and input for _addressData
+                    const dataSource =
+                        addressContainer || googleAddressInput;
+                    if (selectedPlace && dataSource._addressData) {
+                        addressData = dataSource._addressData;
+                    }
 
-                    // Check if using Google search
-                    const googleAddressInput =
-                        form.querySelector("#google-address");
-
-                    if (googleAddressInput) {
-                        // Handle our custom Google Places autocomplete
-                        const addressText = googleAddressInput.value
-                            ? googleAddressInput.value.trim()
-                            : "";
-
-                        // Check for the attribute on the container (address-autocomplete) or fallback to input
-                        const addressContainer = googleAddressInput.closest(
-                            ".address-autocomplete",
+                    // Fallback to manual parsing if Google data not available and there's text
+                    if (
+                        (!addressData || !addressData.valid) &&
+                        addressText
+                    ) {
+                        addressData = parseAddressManually(
+                            addressText,
+                            currentAddressFormat,
+                            country,
                         );
-                        const selectedPlace =
-                            addressContainer.getAttribute(
-                                "data-selected-place",
-                            ) === "true";
+                    }
 
-                        let addressData = null;
-
-                        // Try to use stored Google Places data first - check both container and input for _addressData
-                        const dataSource =
-                            addressContainer || googleAddressInput;
-                        if (selectedPlace && dataSource._addressData) {
-                            addressData = dataSource._addressData;
-                        }
-
-                        // Fallback to manual parsing if Google data not available and there's text
-                        if (
-                            (!addressData || !addressData.valid) &&
-                            addressText
-                        ) {
-                            addressData = parseAddressManually(
-                                addressText,
-                                currentAddressFormat,
-                                country,
+                    // Validate: either we have valid address data OR there's manual text input
+                    if (!addressData || !addressData.valid) {
+                        if (!addressText) {
+                            // No text and no valid address data
+                            displayValidationMessage(
+                                googleAddressInput,
+                                selectedLang.validation.address,
                             );
-                        }
-
-                        // Validate: either we have valid address data OR there's manual text input
-                        if (!addressData || !addressData.valid) {
-                            if (!addressText) {
-                                // No text and no valid address data
-                                displayValidationMessage(
-                                    googleAddressInput,
-                                    selectedLang.validation.address,
-                                );
-                                isValid = false;
-                            } else {
-                                // There's text but it couldn't be parsed
-                                displayValidationMessage(
-                                    googleAddressInput,
-                                    selectedLang.validation.address,
-                                );
-                                isValid = false;
-                            }
+                            isValid = false;
                         } else {
-                            // We have valid address data - map to URL parameters
-                            if (currentAddressFormat === "dutch") {
-                                addressParams = {
-                                    Zipcode: addressData.postcode,
-                                    Housenumber: addressData.huisnummer,
-                                    Addition: addressData.toevoeging || "",
-                                };
-                            } else {
-                                addressParams = {
-                                    City: addressData.city,
-                                    Zipcode: addressData.zipcode,
-                                    Street: addressData.street,
-                                    Housenumber: addressData.housenumber,
-                                };
-                            }
-                        }
-                    } else if (currentAddressFormat === "dutch") {
-                        const postcode = form.querySelector("#postcode");
-                        const huisnummer = form.querySelector("#huisnummer");
-                        const toevoegingElement =
-                            form.querySelector("#toevoeging");
-                        const toevoeging = toevoegingElement
-                            ? toevoegingElement.value
-                            : "";
-
-                        // Postcode validation
-                        if (!postcode.value) {
+                            // There's text but it couldn't be parsed
                             displayValidationMessage(
-                                postcode,
-                                dutchValidationMessages.postcode,
+                                googleAddressInput,
+                                selectedLang.validation.address,
                             );
                             isValid = false;
-                        } else if (
-                            !postcode.value.match(
-                                /^[1-9][0-9]{3}\s?[A-Za-z]{2}$/,
-                            )
-                        ) {
-                            displayValidationMessage(
-                                postcode,
-                                dutchValidationMessages.postcodeFormat,
-                            );
-                            isValid = false;
-                        }
-
-                        // Huisnummer validation
-                        if (
-                            !huisnummer.value ||
-                            !/[a-zA-Z0-9]/.test(huisnummer.value)
-                        ) {
-                            displayValidationMessage(
-                                huisnummer,
-                                dutchValidationMessages.huisnummer,
-                            );
-                            isValid = false;
-                        }
-
-                        if (isValid) {
-                            addressParams = {
-                                Zipcode: postcode.value.replace(/\s/g, ""), // Remove space for submission
-                                Housenumber: huisnummer.value,
-                                Addition: toevoeging,
-                            };
                         }
                     } else {
-                        // International address validation
-                        const city = form.querySelector("#city");
-                        const zipcode = form.querySelector("#zipcode");
-                        const street = form.querySelector("#street");
-                        const housenumber = form.querySelector("#housenumber");
-
-                        if (!city.value) {
-                            displayValidationMessage(
-                                city,
-                                selectedLang.validation.city,
-                            );
-                            isValid = false;
-                        }
-                        if (!zipcode.value) {
-                            displayValidationMessage(
-                                zipcode,
-                                selectedLang.validation.zipcode,
-                            );
-                            isValid = false;
-                        }
-                        if (!street.value) {
-                            displayValidationMessage(
-                                street,
-                                selectedLang.validation.street,
-                            );
-                            isValid = false;
-                        }
-                        if (
-                            !housenumber.value ||
-                            !/[a-zA-Z0-9]/.test(housenumber.value)
-                        ) {
-                            displayValidationMessage(
-                                housenumber,
-                                selectedLang.validation.housenumber,
-                            );
-                            isValid = false;
-                        }
-
-                        if (isValid) {
+                        // We have valid address data - map to URL parameters
+                        if (currentAddressFormat === "dutch") {
                             addressParams = {
-                                City: city.value,
-                                Zipcode: zipcode.value,
-                                Street: street.value,
-                                Housenumber: housenumber.value,
+                                Zipcode: addressData.postcode,
+                                Housenumber: addressData.huisnummer,
+                                Addition: addressData.toevoeging || "",
+                            };
+                        } else {
+                            addressParams = {
+                                City: addressData.city,
+                                Zipcode: addressData.zipcode,
+                                Street: addressData.street,
+                                Housenumber: addressData.housenumber,
                             };
                         }
                     }
+                } else if (currentAddressFormat === "dutch") {
+                    const postcode = byId(form, 'postcode');
+                    const huisnummer = byId(form, 'huisnummer');
+                    const toevoegingElement =
+                        byId(form, 'toevoeging');
+                    const toevoeging = toevoegingElement
+                        ? toevoegingElement.value
+                        : "";
 
-                    // Dropdown validation (only if dropdown exists)
-                    if (selected && !selectedValue) {
+                    // Postcode validation
+                    if (!postcode.value) {
                         displayValidationMessage(
-                            selected,
-                            selectedLang.validation.dropdown,
+                            postcode,
+                            dutchValidationMessages.postcode,
                         );
                         isValid = false;
-                    }
-
-                    // Phone validation
-                    if (showPhone) {
-                        if (
-                            phone.value &&
-                            !phone.value.match(/^\+?[0-9\s-]{7,20}$/)
-                        ) {
-                            displayValidationMessage(
-                                phone,
-                                selectedLang.validation.phone,
-                            );
-                            isValid = false;
-                        } else if (phoneRequired && !phone.value) {
-                            displayValidationMessage(
-                                phone,
-                                selectedLang.validation.phoneRequired,
-                            );
-                            isValid = false;
-                        }
-                    }
-
-                    // Email validation
-                    if (showEmail) {
-                        if (
-                            email.value &&
-                            !email.value.match(
-                                /^[A-Za-z0-9!#$%&'*+\=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/,
-                            )
-                        ) {
-                            displayValidationMessage(
-                                email,
-                                selectedLang.validation.email,
-                            );
-                            isValid = false;
-                        } else if (emailRequired && !email.value) {
-                            displayValidationMessage(
-                                email,
-                                selectedLang.validation.emailRequired,
-                            );
-                            isValid = false;
-                        }
-                    }
-
-                    // Name validation (only enforced when data-name-required is set)
-                    if (!validateNames(form, showName, nameRequired, selectedLang)) {
-                        isValid = false;
-                    }
-
-                    // Checkbox validation
-                    const checkbox = form.querySelector("#embed-checkbox");
-                    if (
-                        showCheckbox &&
-                        checkboxRequired &&
-                        checkbox &&
-                        !checkbox.checked
+                    } else if (
+                        !postcode.value.match(
+                            /^[1-9][0-9]{3}\s?[A-Za-z]{2}$/,
+                        )
                     ) {
                         displayValidationMessage(
-                            checkbox,
-                            selectedLang.validation.checkbox,
+                            postcode,
+                            dutchValidationMessages.postcodeFormat,
                         );
                         isValid = false;
                     }
 
-                    // If the form is valid, proceed with URL construction and navigation
-                    if (isValid) {
-                        // Pre-open a window synchronously on user gesture for iOS Safari
-                        // Keep it blank initially - only show loader if ping fails
-                        const preopenedWin =
-                            openNewTab === "true"
-                                ? window.open("about:blank", "_blank")
-                                : null;
-
-                        url +=
-                            "&ReferralURL=" +
-                            encodeURIComponent(window.location.href); // Start with ReferralURL
-
-                        // Add address parameters
-                        Object.keys(addressParams).forEach(function (key) {
-                            url += `&${key}=${encodeURIComponent(
-                                addressParams[key],
-                            )}`;
-                        });
-
-                        if (installer) {
-                            url +=
-                                "&InstallerID=" + encodeURIComponent(installer);
-                        }
-                        if (showPhone && phone.value) {
-                            // Strip spaces from phone number before adding to URL
-                            const strippedPhone = phone.value.replace(
-                                /\s+/g,
-                                "",
-                            );
-                            url +=
-                                "&Phone=" + encodeURIComponent(strippedPhone);
-                        }
-                        // Trimmed like the name fields, so a stray space never reaches the leadflow
-                        const trimmedEmail = email ? email.value.trim() : "";
-                        if (showEmail && trimmedEmail) {
-                            url +=
-                                "&Email=" + encodeURIComponent(trimmedEmail);
-                        }
-
-                        // Firstname/Lastname use the capitalisation the leadflow expects
-                        if (showName) {
-                            const names = getNameValues(form);
-                            if (names.firstname) {
-                                url +=
-                                    "&Firstname=" +
-                                    encodeURIComponent(names.firstname);
-                            }
-                            if (names.lastname) {
-                                url +=
-                                    "&Lastname=" +
-                                    encodeURIComponent(names.lastname);
-                            }
-                        }
-
-                        // Add checkbox to URL if checkbox is shown
-                        if (showCheckbox && checkbox) {
-                            const checkboxValue = checkbox.checked
-                                ? "true"
-                                : "false";
-                            if (checkboxShorttitle) {
-                                url +=
-                                    "&checkboxtitle=" +
-                                    encodeURIComponent(checkboxShorttitle);
-                            }
-                            url +=
-                                "&checkboxvalue=" +
-                                encodeURIComponent(checkboxValue);
-                        }
-
-                        // Add custom context to URL if present
-                        if (customContext) {
-                            url +=
-                                "&context=" + encodeURIComponent(customContext);
-                        }
-
-                        // Append query parameters if present
-                        Object.keys(queryParams).forEach(function (key) {
-                            url +=
-                                "&" +
-                                key +
-                                "=" +
-                                encodeURIComponent(queryParams[key]);
-                        });
-
-                        // Check if the form should open in a new tab or in the same window
-                        redirectToUrlWithCheck(
-                            url,
-                            openNewTab,
-                            preopenedWin,
-                            primaryColor,
+                    // Huisnummer validation
+                    if (
+                        !huisnummer.value ||
+                        !/[a-zA-Z0-9]/.test(huisnummer.value)
+                    ) {
+                        displayValidationMessage(
+                            huisnummer,
+                            dutchValidationMessages.huisnummer,
                         );
+                        isValid = false;
                     }
-                };
 
-                // Add title and subtitle if they exist
-                if (title || subtitle) {
-                    const header = document.createElement("div");
-                    header.className = "embed-header";
-                    if (title) {
-                        const h2 = document.createElement("h2");
-                        h2.className = "embed-title";
-                        h2.textContent = title;
-                        header.appendChild(h2);
+                    if (isValid) {
+                        addressParams = {
+                            Zipcode: postcode.value.replace(/\s/g, ""), // Remove space for submission
+                            Housenumber: huisnummer.value,
+                            Addition: toevoeging,
+                        };
                     }
-                    if (subtitle) {
-                        const p = document.createElement("p");
-                        p.className = "embed-subtitle";
-                        p.textContent = subtitle;
-                        header.appendChild(p);
-                    }
-                    form.appendChild(header);
-                }
-
-                // If no src attribute, add a dropdown for measurement selection
-                if (!src) {
-                    const measurementOptions = Array.from(element.attributes)
-                        .filter(
-                            (attr) =>
-                                attr.name.startsWith("data-measurement-") &&
-                                attr.name.endsWith("-url"),
-                        )
-                        .map((attr) => {
-                            const type = attr.name
-                                .replace("data-measurement-", "")
-                                .replace("-url", "");
-                            const title = element.getAttribute(
-                                `data-measurement-${type}-title`,
-                            );
-                            const iconRaw = measurementIcons[type] || "";
-                            const icon = iconRaw
-                                ? iconRaw.replace(
-                                      "<svg",
-                                      '<svg aria-hidden="true"',
-                                  )
-                                : "";
-                            return {
-                                url: attr.value,
-                                title: title,
-                                icon: icon,
-                            };
-                        });
-
-                    // Only show icons when every option has one; otherwise hide all
-                    const allHaveIcons =
-                        measurementOptions.length > 0 &&
-                        measurementOptions.every((option) => option.icon);
-
-                    // Custom dropdown HTML using translated labels/placeholder
-                    form.innerHTML += `
-                        <div class="embed-row">
-                            <div class="embed-col">
-                                <div class="embed-form-container">
-                                    <label id="measurement-dropdown-label" class="embed-label-bold">${
-                                        selectedLang.dropdownLabel
-                                    }*</label>
-                                    <div class="custom-dropdown">
-                                        <div class="dropdown-selected" tabindex="0" aria-labelledby="measurement-dropdown-label">${
-                                            selectedLang.dropdownPlaceholder
-                                        }</div>
-                                        <div class="dropdown-options">
-                                            ${measurementOptions
-                                                .map(
-                                                    (option) => `
-                                                <div class="dropdown-option" data-value="${option.url}">
-                                                    ${allHaveIcons ? option.icon : ""}
-                                                    <span>${option.title}</span>
-                                                </div>
-                                            `,
-                                                )
-                                                .join("")}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
-
-                // Add address input fields based on format
-                let addressFieldsHtml = "";
-                if (googleSearch) {
-                    // Use Google Places autocomplete instead of manual fields
-                    addressFieldsHtml += `
-                        <div class="embed-row">
-                            <div class="embed-col">
-                                <div class="embed-form-container">
-                                    <label for="google-address" class="embed-label-bold">${selectedLang.addressLabel}*</label>
-                                    <input type="text" id="google-address" class="embed-input-field" placeholder="${escapeAttr(placeholders.address)}" data-address-format="${addressFormat}" data-country="${country}">
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                } else if (addressFormat === "dutch") {
-                    // Dutch uses hardcoded labels
-                    addressFieldsHtml += `
-                        <div class="embed-row">
-                            <div class="embed-col">
-                                <div class="embed-address-container">
-                                    <div class="embed-form-container">
-                                        <label for="postcode" class="embed-label-bold">Postcode*</label>
-                                        <input type="text" id="postcode" class="embed-input-field" placeholder="${escapeAttr(placeholders.postcode)}" maxlength="7">
-                                    </div>
-                                    <div class="embed-form-container">
-                                        <label for="huisnummer" class="embed-label-bold">Huisnummer*</label>
-                                        <input type="text" inputmode="numeric" id="huisnummer" class="embed-input-field" placeholder="${escapeAttr(placeholders.huisnummer)}" maxlength="10">
-                                    </div>
-                                    <div class="embed-form-container">
-                                        <label for="toevoeging" class="embed-label-bold">Toevoeging</label>
-                                        <input type="text" id="toevoeging" class="embed-input-field" placeholder="${escapeAttr(placeholders.toevoeging)}" maxlength="10">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
                 } else {
-                    // International Address Fields use translated labels in a 2x2 grid
-                    addressFieldsHtml += `
-                        <div class="embed-row">
-                            <div class="embed-col">
-                                <div class="embed-flex-container">
-                                    <div class="embed-form-container embed-street">
-                                        <label for="street" class="embed-label-bold">${selectedLang.street}*</label>
-                                        <input type="text" id="street" class="embed-input-field" placeholder="${escapeAttr(placeholders.street)}" maxlength="100">
-                                    </div>
-                                    <div class="embed-form-container embed-housenumber">
-                                        <label for="housenumber" class="embed-label-bold">${selectedLang.housenumber}*</label>
-                                        <input type="text" id="housenumber" class="embed-input-field" placeholder="${escapeAttr(placeholders.housenumber)}" maxlength="20">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="embed-row">
-                            <div class="embed-col">
-                                <div class="embed-flex-container">
-                                    <div class="embed-form-container embed-zipcode">
-                                        <label for="zipcode" class="embed-label-bold">${selectedLang.zipcode}*</label>
-                                        <input type="text" id="zipcode" class="embed-input-field" placeholder="${escapeAttr(placeholders.zipcode)}" maxlength="20">
-                                    </div>
-                                    <div class="embed-form-container embed-city">
-                                        <label for="city" class="embed-label-bold">${selectedLang.city}*</label>
-                                        <input type="text" id="city" class="embed-input-field" placeholder="${escapeAttr(placeholders.city)}" maxlength="100">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
-                form.innerHTML += addressFieldsHtml;
+                    // International address validation
+                    const city = byId(form, 'city');
+                    const zipcode = byId(form, 'zipcode');
+                    const street = byId(form, 'street');
+                    const housenumber = byId(form, 'housenumber');
 
-                // Show phone number and/or email input fields if enabled, using translated labels
-                let contactFieldsHtml = "";
-                if (showPhone && showEmail) {
-                    contactFieldsHtml = `
-                        <div class="embed-row">
-                            <div class="embed-col">
-                                <div class="embed-flex-container">
-                                    <div class="embed-form-container">
-                                        <label for="telefoon" class="embed-label-bold">${
-                                            selectedLang.phoneLabel
-                                        }${
-                                            phoneRequired
-                                                ? `<span>*</span>`
-                                                : ""
-                                        }</label>
-                                        <input type="tel" id="telefoon" class="embed-input-field" placeholder="${escapeAttr(placeholders.phone)}" maxlength="20">
-                                    </div>
-                                    <div class="embed-form-container">
-                                        <label for="email" class="embed-label-bold">${
-                                            selectedLang.emailLabel
-                                        }${
-                                            emailRequired
-                                                ? `<span>*</span>`
-                                                : ""
-                                        }</label>
-                                        <input type="email" id="email" class="embed-input-field" placeholder="${escapeAttr(placeholders.email)}" maxlength="100">
+                    if (!city.value) {
+                        displayValidationMessage(
+                            city,
+                            selectedLang.validation.city,
+                        );
+                        isValid = false;
+                    }
+                    if (!zipcode.value) {
+                        displayValidationMessage(
+                            zipcode,
+                            selectedLang.validation.zipcode,
+                        );
+                        isValid = false;
+                    }
+                    if (!street.value) {
+                        displayValidationMessage(
+                            street,
+                            selectedLang.validation.street,
+                        );
+                        isValid = false;
+                    }
+                    if (
+                        !housenumber.value ||
+                        !/[a-zA-Z0-9]/.test(housenumber.value)
+                    ) {
+                        displayValidationMessage(
+                            housenumber,
+                            selectedLang.validation.housenumber,
+                        );
+                        isValid = false;
+                    }
+
+                    if (isValid) {
+                        addressParams = {
+                            City: city.value,
+                            Zipcode: zipcode.value,
+                            Street: street.value,
+                            Housenumber: housenumber.value,
+                        };
+                    }
+                }
+
+                // Dropdown validation (only if dropdown exists)
+                if (selected && !selectedValue) {
+                    displayValidationMessage(
+                        selected,
+                        selectedLang.validation.dropdown,
+                    );
+                    isValid = false;
+                }
+
+                // Phone validation
+                if (showPhone) {
+                    if (
+                        phone.value &&
+                        !phone.value.match(/^\+?[0-9\s-]{7,20}$/)
+                    ) {
+                        displayValidationMessage(
+                            phone,
+                            selectedLang.validation.phone,
+                        );
+                        isValid = false;
+                    } else if (phoneRequired && !phone.value) {
+                        displayValidationMessage(
+                            phone,
+                            selectedLang.validation.phoneRequired,
+                        );
+                        isValid = false;
+                    }
+                }
+
+                // Email validation
+                if (showEmail) {
+                    if (
+                        email.value &&
+                        !email.value.match(
+                            /^[A-Za-z0-9!#$%&'*+\=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/,
+                        )
+                    ) {
+                        displayValidationMessage(
+                            email,
+                            selectedLang.validation.email,
+                        );
+                        isValid = false;
+                    } else if (emailRequired && !email.value) {
+                        displayValidationMessage(
+                            email,
+                            selectedLang.validation.emailRequired,
+                        );
+                        isValid = false;
+                    }
+                }
+
+                // Name validation (only enforced when data-name-required is set)
+                if (!validateNames(form, showName, nameRequired, selectedLang)) {
+                    isValid = false;
+                }
+
+                // Checkbox validation
+                const checkbox = byId(form, 'embed-checkbox');
+                if (
+                    showCheckbox &&
+                    checkboxRequired &&
+                    checkbox &&
+                    !checkbox.checked
+                ) {
+                    displayValidationMessage(
+                        checkbox,
+                        selectedLang.validation.checkbox,
+                    );
+                    isValid = false;
+                }
+
+                // If the form is valid, proceed with URL construction and navigation
+                if (isValid) {
+                    // Pre-open a window synchronously on user gesture for iOS Safari
+                    // Keep it blank initially - only show loader if ping fails
+                    const preopenedWin =
+                        openNewTab === "true"
+                            ? window.open("about:blank", "_blank")
+                            : null;
+
+                    url +=
+                        "&ReferralURL=" +
+                        encodeURIComponent(window.location.href); // Start with ReferralURL
+
+                    // Add address parameters
+                    Object.keys(addressParams).forEach(function (key) {
+                        url += `&${key}=${encodeURIComponent(
+                            addressParams[key],
+                        )}`;
+                    });
+
+                    if (installer) {
+                        url +=
+                            "&InstallerID=" + encodeURIComponent(installer);
+                    }
+                    if (showPhone && phone.value) {
+                        // Strip spaces from phone number before adding to URL
+                        const strippedPhone = phone.value.replace(
+                            /\s+/g,
+                            "",
+                        );
+                        url +=
+                            "&Phone=" + encodeURIComponent(strippedPhone);
+                    }
+                    // Trimmed like the name fields, so a stray space never reaches the leadflow
+                    const trimmedEmail = email ? email.value.trim() : "";
+                    if (showEmail && trimmedEmail) {
+                        url +=
+                            "&Email=" + encodeURIComponent(trimmedEmail);
+                    }
+
+                    // Firstname/Lastname use the capitalisation the leadflow expects
+                    if (showName) {
+                        const names = getNameValues(form);
+                        if (names.firstname) {
+                            url +=
+                                "&Firstname=" +
+                                encodeURIComponent(names.firstname);
+                        }
+                        if (names.lastname) {
+                            url +=
+                                "&Lastname=" +
+                                encodeURIComponent(names.lastname);
+                        }
+                    }
+
+                    // Add checkbox to URL if checkbox is shown
+                    if (showCheckbox && checkbox) {
+                        const checkboxValue = checkbox.checked
+                            ? "true"
+                            : "false";
+                        if (checkboxShorttitle) {
+                            url +=
+                                "&checkboxtitle=" +
+                                encodeURIComponent(checkboxShorttitle);
+                        }
+                        url +=
+                            "&checkboxvalue=" +
+                            encodeURIComponent(checkboxValue);
+                    }
+
+                    // Add custom context to URL if present
+                    if (customContext) {
+                        url +=
+                            "&context=" + encodeURIComponent(customContext);
+                    }
+
+                    // Append query parameters if present
+                    Object.keys(queryParams).forEach(function (key) {
+                        url +=
+                            "&" +
+                            key +
+                            "=" +
+                            encodeURIComponent(queryParams[key]);
+                    });
+
+                    // Check if the form should open in a new tab or in the same window
+                    redirectToUrlWithCheck(
+                        url,
+                        openNewTab,
+                        preopenedWin,
+                        primaryColor,
+                    );
+                }
+            };
+
+            // Add title and subtitle if they exist
+            if (title || subtitle) {
+                const header = document.createElement("div");
+                header.className = "embed-header";
+                if (title) {
+                    const h2 = document.createElement("h2");
+                    h2.className = "embed-title";
+                    h2.textContent = title;
+                    header.appendChild(h2);
+                }
+                if (subtitle) {
+                    const p = document.createElement("p");
+                    p.className = "embed-subtitle";
+                    p.textContent = subtitle;
+                    header.appendChild(p);
+                }
+                form.appendChild(header);
+            }
+
+            // If no src attribute, add a dropdown for measurement selection
+            if (!src) {
+                const measurementOptions = Array.from(element.attributes)
+                    .filter(
+                        (attr) =>
+                            attr.name.startsWith("data-measurement-") &&
+                            attr.name.endsWith("-url"),
+                    )
+                    .map((attr) => {
+                        const type = attr.name
+                            .replace("data-measurement-", "")
+                            .replace("-url", "");
+                        const title = element.getAttribute(
+                            `data-measurement-${type}-title`,
+                        );
+                        const iconRaw = measurementIcons[type] || "";
+                        const icon = iconRaw
+                            ? iconRaw.replace(
+                                  "<svg",
+                                  '<svg aria-hidden="true"',
+                              )
+                            : "";
+                        return {
+                            url: attr.value,
+                            title: title,
+                            icon: icon,
+                        };
+                    });
+
+                // Only show icons when every option has one; otherwise hide all
+                const allHaveIcons =
+                    measurementOptions.length > 0 &&
+                    measurementOptions.every((option) => option.icon);
+
+                // Custom dropdown HTML using translated labels/placeholder
+                form.innerHTML += `
+                    <div class="embed-row">
+                        <div class="embed-col">
+                            <div class="embed-form-container">
+                                <label id="measurement-dropdown-label" class="embed-label-bold">${
+                                    selectedLang.dropdownLabel
+                                }*</label>
+                                <div class="custom-dropdown">
+                                    <div class="dropdown-selected" tabindex="0" aria-labelledby="measurement-dropdown-label">${
+                                        selectedLang.dropdownPlaceholder
+                                    }</div>
+                                    <div class="dropdown-options">
+                                        ${measurementOptions
+                                            .map(
+                                                (option) => `
+                                            <div class="dropdown-option" data-value="${option.url}">
+                                                ${allHaveIcons ? option.icon : ""}
+                                                <span>${option.title}</span>
+                                            </div>
+                                        `,
+                                            )
+                                            .join("")}
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    `;
-                } else if (showPhone) {
-                    contactFieldsHtml = `
-                        <div class="embed-row">
-                            <div class="embed-col">
+                    </div>
+                `;
+            }
+
+            // Add address input fields based on format
+            let addressFieldsHtml = "";
+            if (googleSearch) {
+                // Use Google Places autocomplete instead of manual fields
+                addressFieldsHtml += `
+                    <div class="embed-row">
+                        <div class="embed-col">
+                            <div class="embed-form-container">
+                                <label for="google-address" class="embed-label-bold">${selectedLang.addressLabel}*</label>
+                                <input type="text" id="google-address" class="embed-input-field" placeholder="${escapeAttr(placeholders.address)}" data-address-format="${addressFormat}" data-country="${country}">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (addressFormat === "dutch") {
+                // Dutch uses hardcoded labels
+                addressFieldsHtml += `
+                    <div class="embed-row">
+                        <div class="embed-col">
+                            <div class="embed-address-container">
+                                <div class="embed-form-container">
+                                    <label for="postcode" class="embed-label-bold">Postcode*</label>
+                                    <input type="text" id="postcode" class="embed-input-field" placeholder="${escapeAttr(placeholders.postcode)}" maxlength="7">
+                                </div>
+                                <div class="embed-form-container">
+                                    <label for="huisnummer" class="embed-label-bold">Huisnummer*</label>
+                                    <input type="text" inputmode="numeric" id="huisnummer" class="embed-input-field" placeholder="${escapeAttr(placeholders.huisnummer)}" maxlength="10">
+                                </div>
+                                <div class="embed-form-container">
+                                    <label for="toevoeging" class="embed-label-bold">Toevoeging</label>
+                                    <input type="text" id="toevoeging" class="embed-input-field" placeholder="${escapeAttr(placeholders.toevoeging)}" maxlength="10">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // International Address Fields use translated labels in a 2x2 grid
+                addressFieldsHtml += `
+                    <div class="embed-row">
+                        <div class="embed-col">
+                            <div class="embed-flex-container">
+                                <div class="embed-form-container embed-street">
+                                    <label for="street" class="embed-label-bold">${selectedLang.street}*</label>
+                                    <input type="text" id="street" class="embed-input-field" placeholder="${escapeAttr(placeholders.street)}" maxlength="100">
+                                </div>
+                                <div class="embed-form-container embed-housenumber">
+                                    <label for="housenumber" class="embed-label-bold">${selectedLang.housenumber}*</label>
+                                    <input type="text" id="housenumber" class="embed-input-field" placeholder="${escapeAttr(placeholders.housenumber)}" maxlength="20">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="embed-row">
+                        <div class="embed-col">
+                            <div class="embed-flex-container">
+                                <div class="embed-form-container embed-zipcode">
+                                    <label for="zipcode" class="embed-label-bold">${selectedLang.zipcode}*</label>
+                                    <input type="text" id="zipcode" class="embed-input-field" placeholder="${escapeAttr(placeholders.zipcode)}" maxlength="20">
+                                </div>
+                                <div class="embed-form-container embed-city">
+                                    <label for="city" class="embed-label-bold">${selectedLang.city}*</label>
+                                    <input type="text" id="city" class="embed-input-field" placeholder="${escapeAttr(placeholders.city)}" maxlength="100">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            form.innerHTML += addressFieldsHtml;
+
+            // Show phone number and/or email input fields if enabled, using translated labels
+            let contactFieldsHtml = "";
+            if (showPhone && showEmail) {
+                contactFieldsHtml = `
+                    <div class="embed-row">
+                        <div class="embed-col">
+                            <div class="embed-flex-container">
                                 <div class="embed-form-container">
                                     <label for="telefoon" class="embed-label-bold">${
                                         selectedLang.phoneLabel
                                     }${
-                                        phoneRequired ? `<span>*</span>` : ""
+                                        phoneRequired
+                                            ? `<span>*</span>`
+                                            : ""
                                     }</label>
                                     <input type="tel" id="telefoon" class="embed-input-field" placeholder="${escapeAttr(placeholders.phone)}" maxlength="20">
                                 </div>
-                            </div>
-                        </div>
-                    `;
-                } else if (showEmail) {
-                    contactFieldsHtml = `
-                        <div class="embed-row">
-                            <div class="embed-col">
                                 <div class="embed-form-container">
                                     <label for="email" class="embed-label-bold">${
                                         selectedLang.emailLabel
                                     }${
-                                        emailRequired ? `<span>*</span>` : ""
+                                        emailRequired
+                                            ? `<span>*</span>`
+                                            : ""
                                     }</label>
                                     <input type="email" id="email" class="embed-input-field" placeholder="${escapeAttr(placeholders.email)}" maxlength="100">
                                 </div>
                             </div>
                         </div>
-                    `;
-                }
-                // Name pair sits between the address and the contact fields. Classic mode
-                // labels its optional fields without a "(Optioneel)" suffix, so neither do these.
-                if (showName) {
-                    form.innerHTML += buildNameFieldsHtml(nameRequired, selectedLang, false, placeholders);
-                }
-                form.innerHTML += contactFieldsHtml;
+                    </div>
+                `;
+            } else if (showPhone) {
+                contactFieldsHtml = `
+                    <div class="embed-row">
+                        <div class="embed-col">
+                            <div class="embed-form-container">
+                                <label for="telefoon" class="embed-label-bold">${
+                                    selectedLang.phoneLabel
+                                }${
+                                    phoneRequired ? `<span>*</span>` : ""
+                                }</label>
+                                <input type="tel" id="telefoon" class="embed-input-field" placeholder="${escapeAttr(placeholders.phone)}" maxlength="20">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (showEmail) {
+                contactFieldsHtml = `
+                    <div class="embed-row">
+                        <div class="embed-col">
+                            <div class="embed-form-container">
+                                <label for="email" class="embed-label-bold">${
+                                    selectedLang.emailLabel
+                                }${
+                                    emailRequired ? `<span>*</span>` : ""
+                                }</label>
+                                <input type="email" id="email" class="embed-input-field" placeholder="${escapeAttr(placeholders.email)}" maxlength="100">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            // Name pair sits between the address and the contact fields. Classic mode
+            // labels its optional fields without a "(Optioneel)" suffix, so neither do these.
+            if (showName) {
+                form.innerHTML += buildNameFieldsHtml(nameRequired, selectedLang, false, placeholders);
+            }
+            form.innerHTML += contactFieldsHtml;
 
-                // Add checkbox if configured (title may contain inline markdown links)
-                if (showCheckbox) {
-                    form.innerHTML += buildCheckboxHtml();
-                    attachCheckboxText(form, checkboxTitle, checkboxRequired);
-                }
+            // Add checkbox if configured (title may contain inline markdown links)
+            if (showCheckbox) {
+                form.innerHTML += buildCheckboxHtml();
+                attachCheckboxText(form, checkboxTitle, checkboxRequired);
+            }
 
-                // Consent/disclaimer line — appended as a DOM node, so it must come after
-                // every `innerHTML +=` above and before the CTA below.
-                if (consentText) {
-                    form.appendChild(renderConsentText(consentText));
-                }
+            // Consent/disclaimer line — appended as a DOM node, so it must come after
+            // every `innerHTML +=` above and before the CTA below.
+            if (consentText) {
+                form.appendChild(renderConsentText(consentText));
+            }
 
-                // Add the submit button
-                const submitBtn = document.createElement("button");
-                submitBtn.type = "submit";
-                submitBtn.className = "embed-submit-button";
-                submitBtn.style.background = 'var(--primary-gradient, ' + primaryColor + ')';
-                submitBtn.textContent = buttonText;
-                form.appendChild(submitBtn);
+            // Add the submit button
+            const submitBtn = document.createElement("button");
+            submitBtn.type = "submit";
+            submitBtn.className = "embed-submit-button";
+            submitBtn.style.background = 'var(--primary-gradient, ' + primaryColor + ')';
+            submitBtn.textContent = buttonText;
+            form.appendChild(submitBtn);
 
-                // Overwrites the button radius based on the settings
-                const submitButtons = form.querySelectorAll(
-                    ".embed-submit-button",
+            // Overwrites the button radius based on the settings
+            const submitButtons = form.querySelectorAll(
+                ".embed-submit-button",
+            );
+            submitButtons.forEach(function (button) {
+                button.style.setProperty(
+                    "border-radius",
+                    `${buttonRadius}`,
+                    "important",
                 );
-                submitButtons.forEach(function (button) {
-                    button.style.setProperty(
-                        "border-radius",
-                        `${buttonRadius}`,
-                        "important",
-                    );
-                });
-
-                // Add event listeners for focus and blur to input fields
-                const inputFields = form.querySelectorAll(".embed-input-field");
-                inputFields.forEach(function (input) {
-                    input.addEventListener("focus", function () {
-                        this.style.borderColor = primaryColor; // Set border back to primary color on focus
-                        const validationMessage = this.nextElementSibling;
-                        if (
-                            validationMessage &&
-                            validationMessage.classList.contains(
-                                "embed-validation-message",
-                            )
-                        ) {
-                            validationMessage.remove();
-                        }
-                    });
-                });
-
-                if (!src) {
-                    setupCustomDropdown(form, element, selectedLang);
-                }
-
-                // Setup Google Places autocomplete if enabled
-                if (googleSearch) {
-                    const googleAddressInput =
-                        form.querySelector("#google-address");
-                    if (googleAddressInput) {
-                        setupGoogleAutocomplete(
-                            googleAddressInput,
-                            country,
-                            addressFormat,
-                            form,
-                            language,
-                        );
-                    }
-                }
-
-                element.appendChild(form);
             });
+
+            // Add event listeners for focus and blur to input fields
+            const inputFields = form.querySelectorAll(".embed-input-field");
+            inputFields.forEach(function (input) {
+                input.addEventListener("focus", function () {
+                    this.style.borderColor = primaryColor; // Set border back to primary color on focus
+                    const validationMessage = this.nextElementSibling;
+                    if (
+                        validationMessage &&
+                        validationMessage.classList.contains(
+                            "embed-validation-message",
+                        )
+                    ) {
+                        validationMessage.remove();
+                    }
+                });
+            });
+
+            if (!src) {
+                setupCustomDropdown(form, element, selectedLang);
+            }
+
+            // Setup Google Places autocomplete if enabled
+            if (googleSearch) {
+                const googleAddressInput =
+                    byId(form, 'google-address');
+                if (googleAddressInput) {
+                    setupGoogleAutocomplete(
+                        googleAddressInput,
+                        country,
+                        addressFormat,
+                        form,
+                        language,
+                    );
+                }
+            }
+
+            finishInstance(element, form);
         });
     }
 
@@ -3969,9 +4025,9 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         // has no email field at all.
         function updateEmailRequiredIndicator(sel) {
             if (!config.showEmail) return;
-            const emailInput = form.querySelector('#email');
-            const emailLabel = form.querySelector('label[for="email"]');
+            const emailInput = byId(form, 'email');
             if (!emailInput) return;
+            const emailLabel = form.querySelector('label[for="' + emailInput.id + '"]');
             const required = config.emailRequired || ctaResolvesToPico(sel);
             if (required) {
                 emailInput.setAttribute('aria-required', 'true');
@@ -4078,7 +4134,7 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         setupFocusHandlers(form, config.primaryColor);
 
         if (config.googleSearch) {
-            const gInput = form.querySelector('#google-address');
+            const gInput = byId(form, 'google-address');
             if (gInput) setupGoogleAutocomplete(gInput, config.country, config.addressFormat, form, config.language);
         }
 
@@ -4327,8 +4383,8 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         url += '&ReferralURL=' + encodeURIComponent(window.location.href);
         Object.keys(addrParams).forEach(function (k) { url += '&' + k + '=' + encodeURIComponent(addrParams[k]); });
 
-        const phone = form.querySelector('#telefoon');
-        const email = form.querySelector('#email');
+        const phone = byId(form, 'telefoon');
+        const email = byId(form, 'email');
         if (config.installer) url += '&InstallerID=' + encodeURIComponent(config.installer);
         // Firstname/Lastname are capitalised exactly as the leadflow start-scan URL expects.
         if (config.showName) {
@@ -4356,7 +4412,7 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         }
 
         const showCheckbox = !!config.checkboxTitle;
-        const checkbox = form.querySelector('#embed-checkbox');
+        const checkbox = byId(form, 'embed-checkbox');
         if (showCheckbox && checkbox) {
             if (config.checkboxShorttitle) url += '&checkboxtitle=' + encodeURIComponent(config.checkboxShorttitle);
             url += '&checkboxvalue=' + encodeURIComponent(checkbox.checked ? 'true' : 'false');
@@ -4371,10 +4427,10 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
     // Route a resolved CTA target. action="flow" → HomeZero leadflow with full validation + fallback check.
     // action="booking" → external calendar opened directly (no offline.html fallback).
     function redirectToFlow(target, form, config, selectedTilesSet, selectedLang, dutchVal) {
-        const phone = form.querySelector('#telefoon');
-        const email = form.querySelector('#email');
+        const phone = byId(form, 'telefoon');
+        const email = byId(form, 'email');
         const showCheckbox = !!config.checkboxTitle;
-        const checkbox = form.querySelector('#embed-checkbox');
+        const checkbox = byId(form, 'embed-checkbox');
 
         if (target.action === 'booking') {
             if (!validateNames(form, config.showName, config.nameRequired, selectedLang)) return;
@@ -4525,8 +4581,8 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         const prevErr = form.querySelector('.embed-inline-error');
         if (prevErr) prevErr.remove();
 
-        const phone = form.querySelector('#telefoon');
-        const email = form.querySelector('#email');
+        const phone = byId(form, 'telefoon');
+        const email = byId(form, 'email');
         const phoneVal = phone ? phone.value.trim() : '';
         const emailVal = email ? email.value.trim() : '';
 
@@ -4664,14 +4720,14 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         cta1Btn.addEventListener('click', function () {
             form.querySelectorAll('.embed-validation-message').forEach(function (m) { m.remove(); });
 
-            const phone = form.querySelector('#telefoon');
-            const email = form.querySelector('#email');
+            const phone = byId(form, 'telefoon');
+            const email = byId(form, 'email');
             if (!validateNames(form, config.showName, config.nameRequired, selectedLang)) return;
             if (!validatePhone(phone, config.phoneRequired, selectedLang)) return;
             if (!validateEmail(email, config.emailRequired, selectedLang)) return;
 
             const showCheckbox = !!config.checkboxTitle;
-            const checkbox = form.querySelector('#embed-checkbox');
+            const checkbox = byId(form, 'embed-checkbox');
             if (showCheckbox && config.checkboxRequired && checkbox && !checkbox.checked) {
                 displayValidationMessage(checkbox, selectedLang.validation.checkbox); return;
             }
@@ -4769,7 +4825,7 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         setupFocusHandlers(form, config.primaryColor);
 
         if (showAddress && googleSearch) {
-            const gInput = form.querySelector('#google-address');
+            const gInput = byId(form, 'google-address');
             if (gInput) setupGoogleAutocomplete(gInput, country, addressFormat, form, config.language);
         }
 
@@ -4778,8 +4834,8 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
             const prevErr = form.querySelector('.embed-inline-error');
             if (prevErr) prevErr.remove();
 
-            const email = form.querySelector('#email');
-            const phone = form.querySelector('#telefoon');
+            const email = byId(form, 'email');
+            const phone = byId(form, 'telefoon');
             const emailRegex = /^[A-Za-z0-9!#$%&'*+\=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
 
             let isValid = true;
@@ -4801,7 +4857,7 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
             }
 
             const showCheckbox = !!config.checkboxTitle;
-            const checkbox = form.querySelector('#embed-checkbox');
+            const checkbox = byId(form, 'embed-checkbox');
             if (showCheckbox && config.checkboxRequired && checkbox && !checkbox.checked) {
                 displayValidationMessage(checkbox, selectedLang.validation.checkbox);
                 isValid = false;
@@ -4846,6 +4902,12 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
+
+    // Public API for host pages that want to (re)initialise explicitly, e.g.
+    // jQuery(document).on('elementor/popup/show', () => HomeZeroEmbed.init());
+    // Safe to call repeatedly: widgets that are already rendered are skipped.
+    window.HomeZeroEmbed = window.HomeZeroEmbed || {};
+    window.HomeZeroEmbed.init = function (root) { return init(root); };
 
     init();
 })();
