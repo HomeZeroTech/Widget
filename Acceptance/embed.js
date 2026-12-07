@@ -1664,7 +1664,7 @@
             utm_source: 'UtmSource', utm_medium: 'UtmMedium', utm_campaign: 'UtmCampaign',
             utm_content: 'UtmContent', utm_term: 'UtmTerm', gclid: 'GCLID', gbraid: 'GBRAID',
             wbraid: 'WBRAID', dclid: 'DCLID', ttclid: 'TTCLID', fbclid: 'FBCLID',
-            li_fat_id: 'LI_FAT_ID', ad_id: 'AD_ID',
+            li_fat_id: 'LI_FAT_ID', ad_id: 'AD_ID', oppref: 'OPPREF',
         };
         const trackingParams = getQueryParams();
         Object.keys(trackingParams).forEach(function (k) {
@@ -3634,6 +3634,7 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
             "fbclid",
             "li_fat_id",
             "ad_id",
+            "oppref",
         ].forEach(function (param) {
             const value = params.get(param) || getCookieValue(param);
             // Guard against junk values that upstream scripts (e.g. GTM/ad
