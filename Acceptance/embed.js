@@ -189,6 +189,8 @@
             confirmAppointmentTitle: "Appointment scheduled!",
             confirmAppointmentMessage: "You will receive a confirmation at the provided address.",
             confirmBrochureTitle: "Sent!",
+            existingCustomer: "I am already a customer of {partner}",
+            existingCustomerGeneric: "I am already a customer",
             firstnameLabel: "First name",
             firstnamePlaceholder: "John",
             lastnameLabel: "Last name",
@@ -239,6 +241,8 @@
             confirmAppointmentTitle: "Afspraak gepland!",
             confirmAppointmentMessage: "Je ontvangt een bevestiging op het opgegeven adres.",
             confirmBrochureTitle: "Verstuurd!",
+            existingCustomer: "Ik ben al klant van {partner}",
+            existingCustomerGeneric: "Ik ben al klant",
             firstnameLabel: "Voornaam",
             firstnamePlaceholder: "Jan",
             lastnameLabel: "Achternaam",
@@ -289,6 +293,8 @@
             confirmAppointmentTitle: "Termin vereinbart!",
             confirmAppointmentMessage: "Sie erhalten eine Bestätigung an die angegebene Adresse.",
             confirmBrochureTitle: "Gesendet!",
+            existingCustomer: "Ich bin bereits Kunde von {partner}",
+            existingCustomerGeneric: "Ich bin bereits Kunde",
             firstnameLabel: "Vorname",
             firstnamePlaceholder: "Max",
             lastnameLabel: "Nachname",
@@ -2477,6 +2483,40 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         return p;
     }
 
+    // Text of the optional "already a customer" checkbox. A non-empty result means the
+    // option is on. data-existing-customer-text replaces the whole default sentence.
+    function resolveExistingCustomerText(element, selectedLang) {
+        if (element.getAttribute('data-show-existing-customer') !== 'true') return '';
+        const ownText = (element.getAttribute('data-existing-customer-text') || '').trim();
+        if (ownText) return ownText;
+        const partner = (element.getAttribute('data-partner-name') || '').trim();
+        if (!partner) return selectedLang.existingCustomerGeneric;
+        // Replace function, so a "$" in the name stays literal.
+        return selectedLang.existingCustomer.replace('{partner}', function () { return partner; });
+    }
+
+    // Separate from the consent checkbox: own id, never required, no validation.
+    function renderExistingCustomerCheckbox(text) {
+        const row = document.createElement('div');
+        row.className = 'embed-form-container embed-checkbox-container embed-existing-customer';
+        row.innerHTML = '<label class="embed-checkbox-label">' +
+            '<input type="checkbox" id="embed-existing-customer" class="embed-checkbox-input">' +
+            '<span class="embed-checkbox-custom">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<polyline points="20 6 9 17 4 12"></polyline></svg></span>' +
+            '<span class="embed-checkbox-text"></span></label>';
+        appendTextWithLinks(row.querySelector('.embed-checkbox-text'), text, 'embed-checkbox-link');
+        return row;
+    }
+
+    // Leadflow URL parameter for that checkbox. Empty when there is no visible checkbox:
+    // an absent parameter means "not asked", which is not the same as "false".
+    function existingCustomerParam(form) {
+        const box = byId(form, 'embed-existing-customer');
+        if (!box || box.closest('.embed-existing-customer').style.display === 'none') return '';
+        return 'existingcustomer=' + (box.checked ? 'true' : 'false');
+    }
+
     function attachCheckboxText(form, checkboxTitle, checkboxRequired) {
         const textSpan = form.querySelector('.embed-checkbox-text');
         if (!textSpan) return;
@@ -2907,6 +2947,9 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
                 element.getAttribute("data-consent-text") || ""
             ).trim();
 
+            // Optional "already a customer" checkbox under the CTA ('' = option off).
+            const existingCustomerText = resolveExistingCustomerText(element, selectedLang);
+
             // Add CSS variables for primary color
             form.style.setProperty("--primary-color", primaryColor);
             form.setAttribute("data-address-format", addressFormat); // Store format for submit handler
@@ -2943,6 +2986,7 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
                     language: language, title: title, subtitle: subtitle,
                     checkboxTitle: checkboxTitle, checkboxShorttitle: checkboxShorttitle,
                     checkboxRequired: checkboxRequired, consentText: consentText,
+                    existingCustomerText: existingCustomerText,
                     gradientFrom: gradientFrom, gradientTo: gradientTo,
                     placeholders: placeholders,
                 };
@@ -3289,6 +3333,9 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
                             encodeURIComponent(checkboxValue);
                     }
 
+                    const ec = existingCustomerParam(form);
+                    if (ec) url += '&' + ec;
+
                     // Add custom context to URL if present
                     if (customContext) {
                         url +=
@@ -3557,6 +3604,11 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
             submitBtn.style.background = 'var(--primary-gradient, ' + primaryColor + ')';
             submitBtn.textContent = buttonText;
             form.appendChild(submitBtn);
+
+            // Appended as a DOM node, after every `innerHTML +=` above.
+            if (existingCustomerText) {
+                form.appendChild(renderExistingCustomerCheckbox(existingCustomerText));
+            }
 
             // Overwrites the button radius based on the settings
             const submitButtons = form.querySelectorAll(
@@ -4058,6 +4110,15 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
                 c2.style.setProperty('display', t2 ? 'inline-flex' : 'none', 'important');
                 setCtaButtonContent(c2, resolveCtaIcon(2, sel, ctaCfg), resolveCtaText(2, sel, ctaCfg));
             }
+            const existingRow = form.querySelector('.embed-existing-customer');
+            if (existingRow) {
+                // Only asked when this selection has a CTA that opens a leadflow. Hiding
+                // keeps the checked state.
+                const opensFlow = resolveCtaAction(1, sel, ctaCfg) === 'flow' ||
+                    (showCta2 && (resolveCtaTarget(2, sel, ctaCfg) || {}).action === 'flow');
+                if (opensFlow) existingRow.style.removeProperty('display');
+                else existingRow.style.setProperty('display', 'none', 'important');
+            }
             updateEmailRequiredIndicator(sel);
         }
         const updateCta1Text = updateCtas;
@@ -4126,6 +4187,11 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
         }
 
         form.appendChild(ctaWrapper);
+
+        // Under both CTA buttons, above the AI-chat link.
+        if (config.existingCustomerText) {
+            form.appendChild(renderExistingCustomerCheckbox(config.existingCustomerText));
+        }
 
         // AI-chat text link below the bottom CTA (only when explicitly enabled)
         if (aiChatShow) {
@@ -4418,6 +4484,8 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
             if (config.checkboxShorttitle) url += '&checkboxtitle=' + encodeURIComponent(config.checkboxShorttitle);
             url += '&checkboxvalue=' + encodeURIComponent(checkbox.checked ? 'true' : 'false');
         }
+        const ec = existingCustomerParam(form);
+        if (ec) url += '&' + ec;
         if (config.customContext) url += '&context=' + encodeURIComponent(config.customContext);
 
         const qp = getQueryParams();
@@ -4647,6 +4715,8 @@ function applyTileLargeSelectedStyle(tileEl, primaryColor) {
                         if (isSafeUrl(selectedTiles[i].url)) retryUrl = selectedTiles[i].url;
                     }
                 }
+                const ec = existingCustomerParam(form);
+                if (retryUrl && ec) retryUrl += (retryUrl.indexOf('?') === -1 ? '?' : '&') + ec;
                 showPicoError(form, err, config.primaryColor, btn, origText, addrSelector, selectedLang, origIcon,
                     { primaryColor: config.primaryColor, targetUrl: retryUrl || '' });
             });

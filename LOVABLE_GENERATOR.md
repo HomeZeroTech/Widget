@@ -6,7 +6,12 @@ Build a **widget configuration tool** that allows HomeZero partners to visually 
 
 This tool replaces the "Pico Widget Generator" prototype at `flowmatchwidgetgenerator.lovable.app`. It must have a significantly more complete configuration surface and an accurate live preview.
 
-> **What changed 6 August 2026 (read first — newest revision):**
+> **What changed 22 December 2026 (read first — newest revision):**
+> - **"Already a customer" checkbox.** `data-show-existing-customer="true"` (default off) adds a second checkbox under the CTA button(s). `data-partner-name` fills the default text ("Ik ben al klant van Voorbeeld BV"); without it the text is "Ik ben al klant". `data-existing-customer-text` (optional) replaces the whole text. Never required, independent of the consent checkbox.
+> - **Where it shows.** Classic mode always; scan mode only while the current selection has a CTA with action `flow` (hidden for `pico`/`booking` only). Never in booking or brochure mode or on the confirm screen.
+> - **URL.** The leadflow URL gets `existingcustomer=true` or `false`. The parameter is absent when the option is off or the checkbox is hidden. It is not sent to Pico or to calendar URLs.
+>
+> **What changed 6 August 2026:**
 > - **`data-tile-display="none"` hides the tile selector in scan mode.** Previously only booking mode could do this (`data-show-tiles="none"`), so a single-measurement scan widget had to ship a `<style>hz-embed [data-tile-selector]{display:none!important;}</style>` block alongside the embed code. That workaround must be removed from the generator: emit the attribute instead. The tile still drives the CTA target, and the first tile is auto-selected when `data-tiles-default` is absent. Also note `data-title` needs no such handling — an empty or omitted title renders no header at all, so simply leave the attribute out.
 > - **Name fields in every mode.** `data-show-name="true"` renders first name + last name as a fixed pair (never individually toggleable) and now works in **scan, classic, booking and brochure** — previously brochure only. The new `data-name-required="true"` makes both mandatory; without it they stay optional and may be left blank.
 > - **Names are passed on.** In scan and classic the values are appended to the leadflow URL as `Firstname` and `Lastname` — that exact capitalisation, per the start-scan URL spec; empty values are omitted. External calendars (`data-pass-to-url`, CTA2 `action="booking"`) receive lower-case `firstname`/`lastname`, matching the `phone`/`email` already sent there. The Pico payload (CTA2 quick contact, brochure) carries `Firstname`/`Lastname`.
@@ -287,6 +292,7 @@ The available fields differ by widget type.
 | E-mailveld | E-mailadres | `data-show-email="true"` | Sub-toggle: "Verplicht" → `data-email-required="true"`. Niet-verplicht toont label "(Optioneel)". |
 | Toestemmingsvak | Toestemming checkbox | `data-checkbox-title="..."` | Sub-toggle: "Verplicht" → `data-checkbox-required="true"`. Verkorte sleutel: `data-checkbox-shorttitle="..."` (meegestuurd als URL-param `checkboxtitle`). **Inline link:** `data-checkbox-title` ondersteunt markdown `[label](url)`, bv. `Ik ga akkoord met de [privacyverklaring](https://homezero.nl/privacy)` → gerenderd als echte link (class `embed-checkbox-link`). |
 | Toestemmingstekst | Tekst boven de CTA | `data-consent-text="..."` | Statische regel **onder de checkbox, boven de CTA-knop** — voor passief akkoord ("Door hieronder door te gaan accepteert u onze [algemene voorwaarden](https://homezero.nl/voorwaarden)."). Zelfde inline markdown `[label](url)`, meerdere links toegestaan, link-class `embed-consent-link`. Onafhankelijk van de checkbox: los of samen te gebruiken. Geen validatie, niet meegestuurd naar de leadflow-URL. Leeg/afwezig = niet gerenderd. Surface als een multiline tekstveld (textarea) met een hint dat markdown-links mogen. |
+| Al klant-vinkje | Toon vinkje Ik ben al klant | `data-show-existing-customer="true"` | Tekstveld "Partnernaam" → `data-partner-name`; optioneel "Eigen tekst" → `data-existing-customer-text` (vervangt de hele tekst, markdown `[label](url)` mag). Alleen voor widgettypes `scan` en `classic`. Staat onder de CTA-knop(pen), nooit verplicht, meegestuurd als URL-param `existingcustomer=true\|false`. |
 
 > The "(Optioneel)" suffix is added automatically by the widget for any shown-but-not-required phone/email field, translated per `data-language`.
 
@@ -477,6 +483,11 @@ Single full-width button.
 #### `ConfirmScreen` / `CheckboxField`
 As before — confirm screen is center-aligned with a checkmark in a primary-color circle; checkbox matches `embed-styles.css`.
 
+The "already a customer" `CheckboxField` (scan + classic) renders under the CTA button(s) and above the AI-chat link:
+same checkbox style, unchecked, no asterisk. Default text per language (`{partner}` = partner name):
+`nl` "Ik ben al klant van {partner}" / "Ik ben al klant", `en` "I am already a customer of {partner}" /
+"I am already a customer", `de` "Ich bin bereits Kunde von {partner}" / "Ich bin bereits Kunde".
+
 #### `ConsentText` (all modes)
 ```
 Props: text, primaryColor
@@ -633,6 +644,9 @@ interface WidgetConfig {
   checkboxShortTitle: string;
   checkboxRequired: boolean;
   consentText: string;     // static line above the CTA — data-consent-text (markdown links allowed)
+  showExistingCustomer: boolean;   // default false — data-show-existing-customer
+  partnerName: string;             // data-partner-name
+  existingCustomerText: string;    // replaces the default text — data-existing-customer-text
 
   // CTAs (scan)
   cta1Text: string;                // default "Bereken wat je bespaart" (global fallback label)
@@ -888,6 +902,13 @@ function generateEmbedCode(config: WidgetConfig): string {
   // Static consent line above the CTA — independent of the checkbox, same markdown links
   if (config.consentText) attrs.push(['data-consent-text', config.consentText]);
 
+  // "Already a customer" checkbox under the CTA — scan and classic only
+  if ((config.mode === 'scan' || config.mode === 'classic') && config.showExistingCustomer) {
+    attrs.push(['data-show-existing-customer', 'true']);
+    if (config.partnerName.trim()) attrs.push(['data-partner-name', config.partnerName.trim()]);
+    if (config.existingCustomerText.trim()) attrs.push(['data-existing-customer-text', config.existingCustomerText.trim()]);
+  }
+
   // Block styling (card) — all optional
   if (config.bgColor) attrs.push(['data-bg-color', config.bgColor]);
   if (config.bgOpacity != null && config.bgOpacity < 1) attrs.push(['data-bg-opacity', String(config.bgOpacity)]);
@@ -938,6 +959,8 @@ The widget validates config at runtime (`validateScanConfig`) and logs `console.
 - `cta2-action="pico"` and empty `data-pico-key`: warn "Zonder Pico API key worden directe contactmeldingen niet verwerkt."
 - Brochure mode empty `data-pico-key`: warn "Zonder Pico API key kan de brochure niet worden verstuurd."
 - Any tile missing a primary `url`: warn per tile.
+- "Al klant" option on without partner name and without own text: warn "Het vinkje toont Ik ben al klant."
+- "Al klant" option on in scan mode while no CTA uses action `flow`: warn "Het vinkje blijft verborgen."
 
 ### Color picker
 `<input type="color">` styled as a swatch + two-way-synced hex text input.
@@ -1065,6 +1088,7 @@ Each tile can have a custom SVG icon instead of the built-in one. The widget rea
 - [ ] Per-tile / combo / global **CTA icons** (base64 SVG) upload + AI generate; preview shows leading icon at 18×18, text-only when unset
 - [ ] **Block styling** (`data-bg-color`, `data-bg-opacity`, `data-block-radius`, `data-block-padding`, `data-block-border`) emits and previews; border style limited to solid/none
 - [ ] **Checkbox markdown link** `[label](url)` renders as an anchor in preview
+- [ ] **"Al klant" checkbox** (scan + classic) emits `data-show-existing-customer`, `data-partner-name`, `data-existing-customer-text` and previews under the CTA
 - [ ] **Placeholder** overrides emit (incl. explicit empty `""`); absent keys keep defaults
 - [ ] AI-chat link section: `data-ai-chat-show` (default false) + `data-ai-chat-text`; preview link is centered, underlined, primary color
 - [ ] Secondary CTA preview is an outline in the primary color (transparent bg)
